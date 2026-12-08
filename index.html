@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeadsUp IoT</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="web-layout">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div>
+          <h1>HeadsUp</h1>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-target="screen-home">
+            Inicio
+        </button>
+        <button class="nav-item" data-target="screen-calibration">
+            Ajustes
+        </button>
+        <button class="nav-item" data-target="screen-tracking">
+            Ubicación
+        </button>
+        <button class="nav-item" data-target="screen-profile">
+            Perfil
+        </button>
+      </nav>
+
+      <div class="server-status">
+        <span id="api-dot" class="dot yellow"></span>
+        <span id="api-status-text">App Demo</span>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <h1 id="page-title">Panel de Control</h1>
+        <div class="top-actions">
+          <span class="sync-time" id="last-sync">Última sinc: Ahora</span>
+          <button id="btn-sync" class="btn-secondary">Sincronizar</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <section id="screen-home" class="screen active">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Estado del Dispositivo (ESP32)</h3>
+              <div class="status-row">
+                <div class="connection-badge">
+                  <span id="hw-dot" class="dot green"></span>
+                  <span id="hw-status">Conectado</span>
+                </div>
+                <div class="battery-badge">
+                 <strong id="hw-battery">85%</strong>
+                </div>
+              </div>
+              <div class="radar-box">
+                <div class="radar-circle">
+                  <strong id="live-distance">-- cm</strong>
+                  <small>Distancia actual</small>
+                </div>
+              </div>
+              <button id="btn-locate" class="btn-primary">Localizar Lentes</button>
+            </div>
+
+            <div class="card">
+  <h3>Últimos Obstáculos Detectados</h3>
+  <div class="alert-box">
+    <div>
+      <span class="alert-tag">LADO IZQUIERDO</span>
+      <p class="alert-main"><strong id="obs-izq-dist" class="text-red">--</strong></p>
+      <small id="obs-izq-time">Sin alertas</small>
+    </div>
+  </div>
+  <div class="alert-box">
+    <div>
+      <span class="alert-tag">LADO DERECHO</span>
+      <p class="alert-main"><strong id="obs-der-dist" class="text-red">--</strong></p>
+      <small id="obs-der-time">Sin alertas</small>
+    </div>
+  </div>
+</div>
+        </section>
+
+        <section id="screen-calibration" class="screen">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Distancia de Detección</h3>
+              <div class="distance-hero">
+                <span id="distance-value">50</span> <small>cm</small>
+              </div>
+              <input type="range" id="distance-slider" min="10" max="100" value="50" class="slider">
+              <div class="slider-labels">
+                <span>10 cm</span>
+                <span>Recomendado: 60 - 90 cm</span>
+                <span>100 cm</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Tono</h3>
+             <!-- <div class="toggle-row">
+                <span>Alarma</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-buzzer" checked>
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            -->
+              <div class="toggle-row">
+                <span>Vibración</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-vibration" checked>
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+
+              <p class="field-label">Frecuencia del Tono</p>
+              <div class="tone-selector">
+                <button class="tone-btn active" data-tone="Agudo">Agudo</button>
+                <button class="tone-btn" data-tone="Medio">Medio</button>
+                <button class="tone-btn" data-tone="Grave">Grave</button>
+              </div>
+
+              <button id="btn-save-config" class="btn-dark">Guardar</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-tracking" class="screen">
+          <div class="card tracking-card">
+            <div class="map-header">
+              <input type="text" class="search-input" placeholder="Buscar dirección o zona segura...">
+              <button id="btn-center-map" class="btn-secondary">Centrar</button>
+            </div>
+
+            <div id="map" class="map-canvas"></div>
+
+            <div class="location-footer">
+              <div>
+                <strong>Ubicación actual:</strong> <span id="loc-text">Sin datos de GPS</span> <a id="loc-link" href="#" target="_blank" rel="noopener" hidden>Ver en Google Maps</a>
+
+              </div>
+              <small id="gps-meta">GPS sin señal</small>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-profile" class="screen">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Perfil</h3>
+              <div class="profile-box">
+                <div>
+                  <h2>Leo Martínez</h2>
+                  <p>Edad: 8 años • Estatura: 135 cm</p>
+                </div>
+              </div>
+              <div class="hardware-box">
+                <div>
+                  <strong>Lentes IoT</strong>
+                  <p>ID: LNT-0018B • Firmware v1.2</p>
+                </div>
+              </div>
+              <div class="toggle-row" style="margin-top: 16px;">
+                <span>Alertas de Batería</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-critical" checked>
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Contactos de Emergencia</h3>
+                <button id="btn-add-contact" class="btn-outline">+ Agregar</button>
+              </div>
+              <div id="contacts-list" class="contacts-list">
+                <div class="contact-item">
+                  <div class="contact-avatar purple">M</div>
+                  <div>
+                    <strong>Mamá</strong>
+                    <p>+52 442 123 4567</p>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <div class="contact-avatar blue">P</div>
+                  <div>
+                    <strong>Papá</strong>
+                    <p>+52 442 987 6543</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Mensaje</div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
